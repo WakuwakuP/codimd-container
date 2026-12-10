@@ -1,4 +1,4 @@
-FROM node:12.11.1
+FROM node:26.15.0
 
 # Build arguments to change source url, branch or tag
 ARG CODIMD_REPOSITORY=https://github.com/codimd/server.git
@@ -38,6 +38,9 @@ RUN apt-get update && \
     apt-get install -y git build-essential jq && \
     # Add fonts for PDF export
     apt-get install -y fonts-noto && \
+    # Node 26 images no longer ship Yarn or Corepack. HedgeDoc pins Yarn via packageManager.
+    npm install -g corepack && \
+    corepack enable && \
 
     # Clone the source
     git clone --depth 1 --branch "$VERSION" "$CODIMD_REPOSITORY" /codimd && \
@@ -58,13 +61,12 @@ RUN apt-get update && \
     rm -f /codimd/.sequelizerc && ln -s /files/.sequelizerc /codimd/.sequelizerc && \
 
     # Install NPM dependencies and build project
-    yarn install --pure-lockfile && \
-    yarn install --production=false --pure-lockfile && \
+    yarn install --immutable && \
     npm run build && \
 
     # Clean up this layer
-    yarn install && \
     yarn add sequelize-cli && \
+    yarn workspaces focus --production && \
     yarn cache clean && \
     apt-get remove -y --auto-remove build-essential git jq && \
     apt-get clean && apt-get purge && rm -r /var/lib/apt/lists/* && \
