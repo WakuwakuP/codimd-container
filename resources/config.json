@@ -1,0 +1,23 @@
+{
+    "production": {
+        "domain": "codimd.wakuwakup.net",
+        "protocolUseSSL": true,
+        "urlAddPort": true,
+        "email": true,
+        "db": {
+            "username": "hackmd",
+            "password": "hackmdpass",
+            "database": "hackmd",
+            "host": "hackmdPostgres",
+            "port": "5432",
+            "dialect": "postgres"
+        },
+        "imageUploadType": "s3",
+	"s3": {
+            "accessKeyId": "hogehoge",
+            "secretAccessKey": "fugafuga",
+            "s3bucket": "codimd.wakuwakup.net",
+            "region": "ap-northeast-1"
+        }
+    }
+}

@@ -1,4 +1,4 @@
-FROM node:12.11.1-alpine
+FROM node:26.15.0-alpine
 
 # Build arguments to change source url, branch or tag
 ARG CODIMD_REPOSITORY=https://github.com/codimd/server.git
@@ -51,7 +51,10 @@ RUN set -ex; \
 COPY resources/config.json resources/.sequelizerc /files/
 
 # Install all dependencies and build project
-RUN apk add --no-cache --virtual .dep build-base openssl-dev python git jq bash && \
+RUN apk add --no-cache --virtual .dep build-base openssl-dev python3 git jq bash && \
+    # Node 26 images no longer ship Yarn or Corepack. HedgeDoc pins Yarn via packageManager.
+    npm install -g corepack && \
+    corepack enable && \
     # Clone the source
     git clone --depth 1 --branch "$VERSION" "$CODIMD_REPOSITORY" /codimd && \
     # Print the cloned version and clean up git files
@@ -69,12 +72,12 @@ RUN apk add --no-cache --virtual .dep build-base openssl-dev python git jq bash 
     rm -f /codimd/config.json && ln -s /files/config.json /codimd/config.json && \
     rm -f /codimd/.sequelizerc && ln -s /files/.sequelizerc /codimd/.sequelizerc && \
     # Install NPM dependencies and build project
-    yarn install --pure-lockfile && \
-    yarn install --production=false --pure-lockfile && \
+    yarn install --immutable && \
     #yarn global add webpack && \
     npm run build && \
     # Clean up this layer
-    yarn install && \
+    yarn add sequelize-cli && \
+    yarn workspaces focus --production && \
     yarn cache clean && \
     apk del .dep && \
     adduser -u $UID -h /codimd/ -D -S codimd && \
